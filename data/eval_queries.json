@@ -1,0 +1,30 @@
+[
+  {
+    "query_id": "Q-01",
+    "question": "What is the monthly cap on Treasury runoff in the Fed balance sheet report?",
+    "answerable": true,
+    "expected_doc_id": "DOC-02",
+    "expected_keyword": "25 billion"
+  },
+  {
+    "query_id": "Q-02",
+    "question": "What percentage of stablecoin reserves are held in U.S. Treasury bills under 90 days?",
+    "answerable": true,
+    "expected_doc_id": "DOC-04",
+    "expected_keyword": "84.5"
+  },
+  {
+    "query_id": "Q-03",
+    "question": "What was the European Central Bank deposit facility rate decision in December 2026?",
+    "answerable": false,
+    "expected_doc_id": null,
+    "expected_keyword": "INSUFFICIENT_EVIDENCE"
+  },
+  {
+    "query_id": "Q-04",
+    "question": "What level did overnight reverse repurchase agreement balances stabilize near?",
+    "answerable": true,
+    "expected_doc_id": "DOC-03",
+    "expected_keyword": "185 billion"
+  }
+]
