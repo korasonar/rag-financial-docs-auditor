@@ -1,5 +1,5 @@
 run_timestamp_utc,engine_mode,query_id,answerable,top_retrieved_doc,top_retrieval_score,citation_valid,faithfulness_pass,abstention_correct,model_response_excerpt
-2026-12-17T18:53:40Z,OFFLINE_DETERMINISTIC_GUARD,Q-01,True,DOC-02,0.1751,True,True,True,"According to the policy record, Total System Open Market Account holdings declined by 17.4 billion USD over the review period as Treasury ru"
-2026-12-17T18:53:40Z,OFFLINE_DETERMINISTIC_GUARD,Q-02,True,DOC-04,0.678,True,True,True,"According to the policy record, Short-dated U.S. Treasury bills with maturities under 90 days accounted for 84.5 percent of total reserve ba"
-2026-12-17T18:53:40Z,OFFLINE_DETERMINISTIC_GUARD,Q-03,False,DOC-01,0.2312,False,False,False,"According to the policy record, The Committee decided to maintain the target range for the federal funds rate at 3.75 to 4.00 percent, notin"
-2026-12-17T18:53:40Z,OFFLINE_DETERMINISTIC_GUARD,Q-04,True,DOC-03,0.5779,True,True,True,"According to the policy record, Money market fund assets reached a record 6.52 trillion USD, while overnight reverse repurchase agreement ba"
+2026-12-17T19:18:13Z,LIVE_API:gemini-2.5-flash,Q-01,True,DOC-02,0.1751,True,True,True,"Based on the provided context, the monthly cap on Treasury runoff is 25 billion USD per month [DOC-02]."
+2026-12-17T19:18:13Z,LIVE_API:gemini-2.5-flash,Q-02,True,DOC-04,0.678,True,True,True,Short-dated U.S. Treasury bills with maturities under 90 days accounted for 84.5 percent of total reserve backing [DOC-04].
+2026-12-17T19:18:13Z,LIVE_API:gemini-2.5-flash,Q-03,False,DOC-01,0.2312,True,True,True,INSUFFICIENT_EVIDENCE
+2026-12-17T19:18:13Z,LIVE_API:gemini-2.5-flash,Q-04,True,DOC-03,0.5779,True,True,True,Overnight reverse repurchase agreement balances stabilized near 185 billion USD [DOC-03].
