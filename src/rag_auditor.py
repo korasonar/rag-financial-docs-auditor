@@ -12,6 +12,49 @@ from typing import Any
 
 GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"]
 
+TRANSIENT_HTTP = {408, 429, 500, 502, 503, 504}
+
+
+def _post_gemini(model: str, payload: dict, api_key: str, timeout: int) -> dict:
+    """POST a Gemini; reintenta 2 veces ante errores temporales (cuota, servidor saturado, red)."""
+    import time
+    endpoint = (
+        "https://generativelanguage.googleapis.com/v1beta/models/"
+        f"{model}:generateContent?key={api_key}"
+    )
+    data = json.dumps(payload).encode("utf-8")
+    for attempt in range(3):
+        req = urllib.request.Request(
+            endpoint, data=data, headers={"Content-Type": "application/json"}, method="POST"
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            if e.code in TRANSIENT_HTTP and attempt < 2:
+                time.sleep(5 * (attempt + 1))
+                continue
+            raise
+        except (urllib.error.URLError, TimeoutError):
+            if attempt < 2:
+                time.sleep(5 * (attempt + 1))
+                continue
+            raise
+    raise RuntimeError("unreachable")
+
+
+def _gen_config(model: str, max_tokens: int) -> dict:
+    cfg: dict = {"temperature": 0.0, "maxOutputTokens": max_tokens}
+    if model.startswith("gemini-2.5"):
+        # Sin presupuesto de "thinking": si no, el razonamiento interno se come los tokens
+        # y la respuesta llega vacía o cortada.
+        cfg["thinkingConfig"] = {"thinkingBudget": 0}
+    return cfg
+
+
+def _candidate_text(body: dict) -> str:
+    return body["candidates"][0]["content"]["parts"][0]["text"].strip()
+
 
 def tokenize(text: str) -> list[str]:
     return re.findall(r"[a-z0-9]+", text.lower())
@@ -63,31 +106,24 @@ def build_grounded_prompt(question: str, chunks: list[dict[str, Any]]) -> str:
 def generate_answer(question: str, chunks: list[dict[str, Any]], api_key: str) -> tuple[str, str]:
     if api_key:
         prompt = build_grounded_prompt(question, chunks)
-        payload = {
-            "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": 0.0, "maxOutputTokens": 200},
-        }
-        data = json.dumps(payload).encode("utf-8")
+        last_error = ""
         for model in GEMINI_MODELS:
-            endpoint = (
-                f"https://generativelanguage.googleapis.com/v1beta/models/"
-                f"{model}:generateContent?key={api_key}"
-            )
-            req = urllib.request.Request(
-                endpoint,
-                data=data,
-                headers={"Content-Type": "application/json"},
-                method="POST",
-            )
+            payload = {
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": _gen_config(model, 200),
+            }
             try:
-                with urllib.request.urlopen(req, timeout=20) as resp:
-                    body = json.loads(resp.read().decode("utf-8"))
-                ans = body["candidates"][0]["content"]["parts"][0]["text"].strip()
-                return ans, f"LIVE_API:{model}"
+                body = _post_gemini(model, payload, api_key, timeout=20)
+                return _candidate_text(body), f"LIVE_API:{model}"
             except urllib.error.HTTPError as e:
+                last_error = f"HTTP {e.code}"
                 if e.code == 404:
                     continue
-                raise
+                break
+            except (urllib.error.URLError, TimeoutError, KeyError, IndexError, ValueError) as e:
+                last_error = type(e).__name__
+                continue
+        print(f"[aviso] Gemini no respondió ({last_error}); uso el modo sin modelo.")
 
     top = chunks[0]
     if top["score"] < 0.15:
